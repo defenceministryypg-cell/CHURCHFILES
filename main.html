@@ -1359,6 +1359,65 @@ img, video, iframe, canvas {
   background: #eaf0fb;
 }
 
+
+
+/* Larger member profile photos for clearer identification */
+.profile-photo-preview,
+.member-avatar {
+  width: 84px;
+  height: 84px;
+  flex-basis: 84px;
+}
+.attendance-member-cell {
+  gap: 14px;
+  min-width: 230px;
+}
+.attendance-member-avatar {
+  width: 68px;
+  height: 68px;
+  flex-basis: 68px;
+  border-width: 3px;
+}
+.attendance-member-avatar-placeholder {
+  font-size: 1.35rem;
+}
+.member-preview-photo {
+  width: 112px;
+  height: 112px;
+  flex-basis: 112px;
+}
+.member-preview-heading {
+  gap: 16px;
+}
+@media (max-width: 600px) {
+  .attendance-member-avatar {
+    width: 58px;
+    height: 58px;
+    flex-basis: 58px;
+  }
+  .member-preview-photo {
+    width: 96px;
+    height: 96px;
+    flex-basis: 96px;
+  }
+}
+
+
+.sms-history-modal[hidden]{display:none!important}
+.sms-history-modal{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px}
+.sms-history-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.68)}
+.sms-history-dialog{position:relative;z-index:1;background:#fff;color:#172033;width:min(960px,96vw);max-height:88vh;overflow:auto;border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.28)}
+.sms-history-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;border-bottom:1px solid #e5e7eb;padding-bottom:14px;margin-bottom:16px}
+.sms-history-campaign{border:1px solid #e5e7eb;border-radius:12px;padding:14px;margin:12px 0}
+.sms-history-metrics{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.sms-history-metric{background:#f3f4f6;border-radius:8px;padding:7px 10px;font-size:13px}
+.sms-history-recipients{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+.sms-history-recipients th,.sms-history-recipients td{padding:8px;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}
+.sms-history-status{font-weight:700}
+.sms-history-status.success{color:#15803d}
+.sms-history-status.failed{color:#b91c1c}
+.sms-history-status.unknown{color:#92400e}
+@media(max-width:600px){.sms-history-dialog{padding:14px}.sms-history-heading{align-items:center}.sms-history-recipients{font-size:12px}}
 </style>
 </head>
 <body>
@@ -1377,6 +1436,7 @@ img, video, iframe, canvas {
 </button>
       <button class="nav-btn" data-section="records" data-role="admin">Church Records</button>
       <button class="nav-btn" data-section="finance" data-role="admin" data-staff-roles="main,treasurer,pastor">Church Finance</button>
+      <button class="nav-btn" data-section="sms-centre" data-role="admin" data-staff-roles="main,secretary,treasurer,pastor">SMS Centre</button>
       <button class="nav-btn" data-section="admin-management" data-role="admin" data-main-only="true">Administrator Management</button>
       <button class="nav-btn active" data-section="member-home" data-role="member">Member Home</button>
       <button class="nav-btn" data-section="member-self-register" data-role="member">Member Registration</button>
@@ -2067,6 +2127,116 @@ img, video, iframe, canvas {
         </div>
       </section>
 
+      <section class="section" id="sms-centre">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="toolbar">
+            <div>
+              <div class="section-title">Church SMS Centre</div>
+              <p class="muted">Send announcements and member follow-ups through the secure mNotify connection.</p>
+            </div>
+            <div class="session-badge" id="smsConnectionStatus">Checking access…</div>
+          </div>
+          <div class="stats" style="margin-top:14px;">
+            <div class="card stat-card"><h3>Active Members</h3><div class="value" id="smsActiveMembers">0</div></div>
+            <div class="card stat-card"><h3>Members With Phone</h3><div class="value" id="smsMembersWithPhone">0</div></div>
+            <div class="card stat-card"><h3>Last Credit Balance</h3><div class="value" id="smsCreditBalance">—</div></div>
+          </div>
+        </div>
+
+        <div class="sms-grid">
+          <div class="card">
+            <div class="section-title">Compose SMS</div>
+            <form id="smsComposeForm">
+              <div class="field">
+                <label for="smsTemplate">Message template</label>
+                <select id="smsTemplate">
+                  <option value="custom">Write a custom message</option>
+                  <option value="announcement">Special announcement</option>
+                  <option value="absentee">Absentee follow-up</option>
+                  <option value="tithe">Tithe reminder</option>
+                  <option value="donation">Donation / contribution reminder</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="smsAudience">Recipients</label>
+                <select id="smsAudience">
+                  <option value="all">All active members with phone numbers</option>
+                  <option value="absentees">Absentees from the current attendance session</option>
+                  <option value="class">One Sabbath School class</option>
+                  <option value="selected">Choose individual members</option>
+                </select>
+              </div>
+              <div class="field hidden" id="smsClassField">
+                <label for="smsClass">Sabbath School class</label>
+                <select id="smsClass"><option value="">Select a class</option></select>
+              </div>
+              <div class="field hidden" id="smsMemberSearchField">
+                <label for="smsMemberSearch">Find members</label>
+                <input id="smsMemberSearch" type="search" placeholder="Search name, church serial or phone number" />
+              </div>
+              <div class="field hidden" id="smsMemberPickerField">
+                <div class="toolbar" style="margin-bottom:8px;">
+                  <label style="margin:0;">Select members</label>
+                  <button class="btn btn-light" type="button" id="smsSelectVisibleBtn">Select visible</button>
+                </div>
+                <div class="sms-recipient-list" id="smsMemberPicker"><p class="muted">Choose individual members to display the list.</p></div>
+              </div>
+              <div class="field">
+                <label for="smsSender">Approved sender ID</label>
+                <input id="smsSender" type="text" maxlength="11" value="ABELENKPE" required />
+                <small class="muted">Use a sender ID approved by mNotify/BMS (maximum 11 characters).</small>
+              </div>
+              <div class="field">
+                <label for="smsMessage">Message</label>
+                <textarea id="smsMessage" rows="7" maxlength="1500" placeholder="Type your church message here…" required></textarea>
+                <small class="muted" id="smsCharacterCount">0 / 1500 characters</small>
+              </div>
+              <div class="toolbar">
+                <span class="muted" id="smsRecipientSummary">0 recipients selected</span>
+                <button class="btn btn-primary" type="submit" id="smsSendBtn">Send SMS</button>
+              </div>
+              <div id="smsSendStatus" class="sms-status" role="status" aria-live="polite" hidden></div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="section-title">Recipient Preview</div>
+            <p class="muted" style="margin-bottom:10px;">Review the selected audience before sending. Members without a valid Ghanaian phone number are excluded.</p>
+            <div id="smsRecipientPreview" class="sms-recipient-list"><p class="muted">Choose an audience to preview recipients.</p></div>
+            <div class="sms-status" style="margin-top:14px;">
+              <strong>Sending safeguards</strong>
+              <ul style="padding-left:20px;margin-top:6px;">
+                <li>One confirmation before every send.</li>
+                <li>Duplicate phone numbers are removed.</li>
+                <li>Only approved church staff can send.</li>
+                <li>Do not include private tithe or donation amounts in bulk messages.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <div class="section-title">SMS Campaign History</div>
+          <p class="muted">Open the shared Supabase history to review campaigns, submitted and rejected counts, credits used, and recipient-level submission results.</p>
+          <button type="button" class="btn btn-primary" id="openSmsHistoryBtn">View SMS History</button>
+          <span class="muted" id="smsHistoryCount" style="margin-left:10px;">0 campaigns</span>
+        </div>
+
+        <div id="smsHistoryModal" class="sms-history-modal" hidden>
+          <div class="sms-history-backdrop" data-close-sms-history></div>
+          <div class="sms-history-dialog" role="dialog" aria-modal="true" aria-labelledby="smsHistoryTitle">
+            <div class="sms-history-heading">
+              <div>
+                <h2 id="smsHistoryTitle" style="margin:0;">SMS Campaign History</h2>
+                <p class="muted" style="margin:5px 0 0;">Campaign totals and individual recipient submission results</p>
+              </div>
+              <button type="button" class="btn btn-secondary" data-close-sms-history>Close</button>
+            </div>
+            <div id="smsLocalHistory"><p class="muted">Loading SMS history from the church database…</p></div>
+          </div>
+        </div>
+      </section>
+
       <section class="section" id="finance">
         <div class="card" style="margin-bottom:16px;">
           <div class="section-title">Church Finance</div>
@@ -2480,6 +2650,7 @@ img, video, iframe, canvas {
           currentAdminProfile?.admin_level !== 'main';
         btn.style.display = role === currentView && !mainOnlyBlocked ? 'block' : 'none';
       });
+      updateSmsNavVisibility();
 
       if (currentView === 'admin') {
         if (isAdminLoggedIn) {
@@ -2596,6 +2767,72 @@ if (event === 'SIGNED_IN') return;
       currentView = 'member';
       await loadChurchData();
       updateViewMode();
+    });
+
+    // Automatically sign out an administrator after 2 minutes without activity.
+    // Member/public views are not affected.
+    const ADMIN_IDLE_TIMEOUT_MS = 2 * 60 * 1000;
+    let adminLastActivityAt = Date.now();
+    let adminAutoLogoutInProgress = false;
+
+    function recordAdminActivity() {
+      adminLastActivityAt = Date.now();
+    }
+
+    async function enforceAdminIdleTimeout() {
+      if (!isAdminLoggedIn || !currentAdminProfile || adminAutoLogoutInProgress) return;
+
+      if (Date.now() - adminLastActivityAt < ADMIN_IDLE_TIMEOUT_MS) return;
+
+      adminAutoLogoutInProgress = true;
+      try {
+        const { error } = await churchSupabase.auth.signOut();
+        if (error) {
+          console.error('Automatic administrator logout failed:', error.message);
+          // Retry after the next activity/check rather than falsely showing a logged-out state.
+          adminLastActivityAt = Date.now();
+          return;
+        }
+
+        isAdminLoggedIn = false;
+        currentAdminProfile = null;
+        currentView = 'admin';
+        await loadChurchData();
+        updateViewMode();
+        alert('You have been logged out automatically because there was no activity for 2 minutes.');
+      } catch (err) {
+        console.error('Automatic administrator logout failed:', err);
+        adminLastActivityAt = Date.now();
+      } finally {
+        adminAutoLogoutInProgress = false;
+      }
+    }
+
+    // Count normal user interaction as activity. Throttle pointer movement to avoid
+    // continuously updating the timestamp while the mouse is moving.
+    let lastPointerActivityAt = 0;
+    ['click', 'keydown', 'touchstart', 'pointerdown', 'scroll'].forEach(eventName => {
+      document.addEventListener(eventName, recordAdminActivity, { passive: true });
+    });
+    document.addEventListener('mousemove', () => {
+      const now = Date.now();
+      if (now - lastPointerActivityAt >= 1000) {
+        lastPointerActivityAt = now;
+        recordAdminActivity();
+      }
+    }, { passive: true });
+
+    // Start the idle clock afresh when an administrator signs in.
+    if (churchSupabase) {
+      churchSupabase.auth.onAuthStateChange((event) => {
+        if (event === 'SIGNED_IN') recordAdminActivity();
+      });
+    }
+
+    // A periodic check also catches time spent with the browser tab in the background.
+    window.setInterval(enforceAdminIdleTimeout, 1000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) enforceAdminIdleTimeout();
     });
 
 
@@ -5232,6 +5469,507 @@ document.getElementById('uploadBulkBtn').addEventListener('click', async () => {
     document.getElementById('refreshStatusRecordsBtn')
       .addEventListener('click', loadMemberStatusRecords);
 
+
+    // SMS Centre: the browser uses the existing Supabase session. The Edge
+    // Function independently verifies the user and approved staff profile.
+    let smsLastCreditBalance = null;
+
+    function canSendChurchSms() {
+      return isAdminLoggedIn && ['main', 'secretary', 'treasurer', 'pastor'].includes(getStaffRole());
+    }
+
+    function updateSmsNavVisibility() {
+      const button = document.querySelector('.nav-btn[data-section="sms-centre"]');
+      if (button) button.style.display = currentView === 'admin' && canSendChurchSms() ? 'block' : 'none';
+      const status = document.getElementById('smsConnectionStatus');
+      if (status) status.textContent = canSendChurchSms() ? `Access: ${getStaffRole()}` : 'Administrator access required';
+    }
+
+    function smsPhoneForApi(phone) {
+      const digits = String(phone || '').replace(/\D/g, '');
+      if (/^0\d{9}$/.test(digits)) return digits;
+      if (/^233\d{9}$/.test(digits)) return digits;
+      return '';
+    }
+
+    function getCurrentAbsenteeMembers() {
+      if (attendanceOpen) return [];
+      return members.filter(member => {
+        const row = attendance.find(item => item.memberId === member.id);
+        return !row || row.present !== true;
+      });
+    }
+
+    function getSmsClasses() {
+      return [...new Set(members.map(member => String(member.memberClass || '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b));
+    }
+
+    function getSmsSelectedMembers() {
+      const mode = document.getElementById('smsAudience')?.value || 'all';
+      if (mode === 'absentees') return getCurrentAbsenteeMembers();
+      if (mode === 'class') {
+        const selectedClass = document.getElementById('smsClass')?.value || '';
+        return selectedClass ? members.filter(member => String(member.memberClass || '').trim() === selectedClass) : [];
+      }
+      if (mode === 'selected') {
+        const ids = new Set([...document.querySelectorAll('#smsMemberPicker input[type="checkbox"]:checked')].map(input => input.value));
+        return members.filter(member => ids.has(String(member.id)));
+      }
+      return members;
+    }
+
+    function getSmsRecipients() {
+      const valid = getSmsSelectedMembers().map(member => ({ member, phone: smsPhoneForApi(member.phone) }))
+        .filter(item => item.phone);
+      const unique = new Map();
+      valid.forEach(item => { if (!unique.has(item.phone)) unique.set(item.phone, item); });
+      return [...unique.values()];
+    }
+
+    function renderSmsMemberPicker() {
+      const picker = document.getElementById('smsMemberPicker');
+      if (!picker) return;
+      const query = String(document.getElementById('smsMemberSearch')?.value || '').trim().toLowerCase();
+      const filtered = members.filter(member => {
+        const haystack = `${member.fullName} ${member.memberNumber} ${member.phone}`.toLowerCase();
+        return !query || haystack.includes(query);
+      });
+      if (!filtered.length) {
+        picker.innerHTML = '<p class="muted">No matching members found.</p>';
+        return;
+      }
+      const checked = new Set([...picker.querySelectorAll('input:checked')].map(input => input.value));
+      picker.innerHTML = filtered.map(member => `
+        <label class="sms-recipient-row">
+          <input type="checkbox" value="${escapeHtml(member.id)}" ${checked.has(String(member.id)) ? 'checked' : ''} />
+          <span>${escapeHtml(member.fullName)}<small>${escapeHtml(member.memberNumber || 'No serial')} · ${escapeHtml(member.phone || 'No phone')}</small></span>
+        </label>`).join('');
+      picker.querySelectorAll('input[type="checkbox"]').forEach(input => input.addEventListener('change', updateSmsRecipientPreview));
+    }
+
+    function updateSmsAudienceControls() {
+      const mode = document.getElementById('smsAudience').value;
+      document.getElementById('smsClassField').classList.toggle('hidden', mode !== 'class');
+      document.getElementById('smsMemberSearchField').classList.toggle('hidden', mode !== 'selected');
+      document.getElementById('smsMemberPickerField').classList.toggle('hidden', mode !== 'selected');
+      if (mode === 'selected') renderSmsMemberPicker();
+      updateSmsRecipientPreview();
+    }
+
+    function updateSmsRecipientPreview() {
+      const selected = getSmsSelectedMembers();
+      const recipients = getSmsRecipients();
+      const skipped = selected.length - recipients.length;
+      document.getElementById('smsRecipientSummary').textContent = `${recipients.length} unique recipient${recipients.length === 1 ? '' : 's'}${skipped > 0 ? ` · ${skipped} without valid phone / duplicate` : ''}`;
+      const preview = document.getElementById('smsRecipientPreview');
+      if (!recipients.length) {
+        preview.innerHTML = '<p class="muted">No eligible recipients. Check the audience, class selection and phone numbers.</p>';
+      } else {
+        preview.innerHTML = recipients.slice(0, 100).map(({ member, phone }) => `
+          <div class="sms-recipient-row"><span>${escapeHtml(member.fullName)}<small>${escapeHtml(member.memberClass || 'No class')} · ${escapeHtml(phone)}</small></span></div>`).join('') +
+          (recipients.length > 100 ? `<p class="muted" style="padding:8px;">And ${recipients.length - 100} more recipient(s).</p>` : '');
+      }
+      document.getElementById('smsActiveMembers').textContent = String(members.length);
+      document.getElementById('smsMembersWithPhone').textContent = String(members.filter(member => smsPhoneForApi(member.phone)).length);
+      document.getElementById('smsCreditBalance').textContent = smsLastCreditBalance === null ? '—' : String(smsLastCreditBalance);
+    }
+
+    function applySmsTemplate() {
+      const template = document.getElementById('smsTemplate').value;
+      const messageBox = document.getElementById('smsMessage');
+      const drafts = {
+        announcement: 'Dear church family, please take note of this important announcement from Abelenkpe Seventh-day Adventist Church. [Add announcement details]. God bless you.',
+        absentee: 'Dear {name}, we missed you at our recent worship service and hope all is well. You are valued in our church family. We look forward to worshipping with you again. God bless you. — Abelenkpe SDA Church',
+        tithe: 'Dear church member, this is a gentle reminder to remain faithful in returning your tithes and offerings. Thank you for supporting the mission of the church. God bless you. — Abelenkpe SDA Church',
+        donation: 'Dear church member, this is a reminder about our church giving and support initiatives. Your willing contribution is appreciated. For details, please contact the church office. God bless you. — Abelenkpe SDA Church'
+      };
+      if (drafts[template]) messageBox.value = drafts[template];
+      updateSmsCharacterCount();
+    }
+
+    function updateSmsCharacterCount() {
+      const count = document.getElementById('smsMessage').value.length;
+      document.getElementById('smsCharacterCount').textContent = `${count} / 1500 characters`;
+    }
+
+    async function loadSmsLocalHistory() {
+      const target = document.getElementById('smsLocalHistory');
+      const count = document.getElementById('smsHistoryCount');
+      if (!target) return;
+
+      if (!churchSupabase || !canSendChurchSms()) {
+        target.innerHTML = '<p class="muted">Approved church administrator access is required to view SMS history.</p>';
+        if (count) count.textContent = '— campaigns';
+        return;
+      }
+
+      target.innerHTML = '<p class="muted">Loading shared SMS history…</p>';
+
+      const { data: rows, error } = await churchSupabase
+        .from('sms_campaigns')
+        .select(`
+          id, created_at, sender_id, message_text, audience,
+          total_recipients, submitted_count, rejected_count,
+          credits_used, credits_remaining, provider_campaign_ids,
+          personalised, sms_campaign_recipients(
+            member_name, phone, submission_status, status_detail,
+            provider_campaign_id
+          )
+        `)
+        .order('created_at', { ascending: false })
+        .limit(100);
+
+      if (error) {
+        console.error('Could not load SMS history:', error);
+        target.innerHTML = `<p class="muted">Could not load SMS history: ${escapeHtml(error.message)}. Check that the SMS database setup has been completed.</p>`;
+        if (count) count.textContent = 'Unavailable';
+        return;
+      }
+
+      if (count) count.textContent = `${rows.length} campaign${rows.length === 1 ? '' : 's'}`;
+
+      if (!rows.length) {
+        target.innerHTML = '<p class="muted">No SMS campaigns have been saved in the church database yet.</p>';
+        return;
+      }
+
+      target.innerHTML = rows.map(row => {
+        const recipientRows = Array.isArray(row.sms_campaign_recipients)
+          ? row.sms_campaign_recipients : [];
+        const recipientTable = recipientRows.length
+          ? `<div style="overflow-x:auto;"><table class="sms-history-recipients">
+              <thead><tr><th>Recipient</th><th>Phone number</th><th>Submission result</th><th>Provider campaign</th></tr></thead>
+              <tbody>${recipientRows.map(item => `<tr>
+                <td>${escapeHtml(item.member_name || 'Member')}</td>
+                <td>${escapeHtml(item.phone || '—')}</td>
+                <td><span class="sms-history-status ${item.submission_status === 'Submitted' ? 'success' : item.submission_status === 'Rejected' || item.submission_status === 'Failed' ? 'failed' : 'unknown'}">${escapeHtml(item.submission_status || 'Unknown')}</span>
+                ${item.status_detail ? `<div class="muted">${escapeHtml(item.status_detail)}</div>` : ''}</td>
+                <td>${escapeHtml(item.provider_campaign_id || '—')}</td>
+              </tr>`).join('')}</tbody></table></div>`
+          : '<p class="muted">No recipient-level records were saved for this campaign.</p>';
+
+        return `<article class="sms-history-campaign">
+          <strong>${escapeHtml(new Date(row.created_at).toLocaleString())}</strong>
+          <div style="margin-top:7px;">${escapeHtml(row.message_text || 'SMS message')}</div>
+          <div class="sms-history-metrics">
+            <span class="sms-history-metric">Recipients: <strong>${Number(row.total_recipients || 0)}</strong></span>
+            <span class="sms-history-metric">Submitted: <strong>${Number(row.submitted_count || 0)}</strong></span>
+            <span class="sms-history-metric">Rejected/failed: <strong>${Number(row.rejected_count || 0)}</strong></span>
+            <span class="sms-history-metric">Credits used: <strong>${Number(row.credits_used || 0)}</strong></span>
+            <span class="sms-history-metric">Credits remaining: <strong>${row.credits_remaining ?? '—'}</strong></span>
+          </div>
+          <p class="muted">Sender: ${escapeHtml(row.sender_id || '—')} · Audience: ${escapeHtml(row.audience || '—')} · Provider campaign: ${escapeHtml(row.provider_campaign_ids || 'Not returned')}</p>
+          <details><summary>View recipient details (${recipientRows.length})</summary>${recipientTable}</details>
+        </article>`;
+      }).join('');
+    }
+
+    async function saveSmsCampaignToDatabase({
+      message, sender, recipients, submitted, rejected, creditUsed,
+      creditBalance, campaignIds, recipientResults, personalised
+    }) {
+      const audience = document.getElementById('smsAudience')?.selectedOptions?.[0]?.textContent?.trim() || 'Selected members';
+      const { data: campaign, error: campaignError } = await churchSupabase
+        .from('sms_campaigns')
+        .insert({
+          sender_id: sender,
+          message_text: message,
+          audience,
+          total_recipients: recipients.length,
+          submitted_count: submitted,
+          rejected_count: rejected,
+          credits_used: creditUsed,
+          credits_remaining: creditBalance === null || creditBalance === undefined ? null : Number(creditBalance),
+          provider_campaign_ids: campaignIds.join(', ') || null,
+          personalised: Boolean(personalised)
+        })
+        .select('id')
+        .single();
+
+      if (campaignError) throw campaignError;
+
+      const recipientRows = recipientResults.map(item => ({
+        campaign_id: campaign.id,
+        member_name: item.name || 'Member',
+        phone: item.phone,
+        submission_status: item.status || 'Unknown',
+        status_detail: item.detail || null,
+        provider_campaign_id: item.campaignId || null
+      }));
+
+      if (recipientRows.length) {
+        const { error: recipientsError } = await churchSupabase
+          .from('sms_campaign_recipients')
+          .insert(recipientRows);
+        if (recipientsError) {
+          console.error('Campaign saved, but recipient details failed to save:', recipientsError);
+          throw new Error(`Campaign was saved, but recipient details could not be saved: ${recipientsError.message}`);
+        }
+      }
+
+      return campaign.id;
+    }
+
+    function openSmsHistory() {
+      loadSmsLocalHistory();
+      const modal = document.getElementById('smsHistoryModal');
+      if (modal) modal.hidden = false;
+    }
+
+    function closeSmsHistory() {
+      const modal = document.getElementById('smsHistoryModal');
+      if (modal) modal.hidden = true;
+    }
+
+    async function sendChurchSms(event) {
+      event.preventDefault();
+      if (!canSendChurchSms()) {
+        alert('Only approved church administrators and authorised staff can send SMS.');
+        return;
+      }
+      if (!churchSupabase) {
+        alert('Supabase is not connected.');
+        return;
+      }
+
+      const recipients = getSmsRecipients();
+      const message = document.getElementById('smsMessage').value.trim();
+      const sender = document.getElementById('smsSender').value.trim();
+      const status = document.getElementById('smsSendStatus');
+      const sendButton = document.getElementById('smsSendBtn');
+
+      if (!recipients.length) {
+        status.hidden = false;
+        status.className = 'sms-status error';
+        status.textContent = 'No eligible recipients. Select members with valid phone numbers.';
+        return;
+      }
+
+      if (!message || message.length > 1500 || !sender || sender.length > 11) {
+        status.hidden = false;
+        status.className = 'sms-status error';
+        status.textContent = 'Check the message and sender ID before sending.';
+        return;
+      }
+
+      // Personalised placeholders such as {name} must be replaced separately
+      // for each recipient. The mNotify quick-SMS endpoint accepts one message
+      // for an entire recipient list, so personalised messages are sent one by one.
+      const isPersonalised = /\{name\}/i.test(message);
+      const maxPersonalisedBatch = 50;
+
+      if (isPersonalised && recipients.length > maxPersonalisedBatch) {
+        status.hidden = false;
+        status.className = 'sms-status error';
+        status.textContent =
+          `This message contains a {name} placeholder. Select no more than ${maxPersonalisedBatch} recipients per personalised batch.`;
+        return;
+      }
+
+      const confirmed = confirm(
+        `You are about to send ${isPersonalised ? 'personalised SMS messages' : 'this SMS'} to ${recipients.length} unique member phone number(s). This will use mNotify credits. Continue?`
+      );
+      if (!confirmed) return;
+
+      sendButton.disabled = true;
+      sendButton.textContent = 'Sending…';
+      status.hidden = false;
+      status.className = 'sms-status';
+      status.textContent = isPersonalised
+        ? `Sending personalised messages: 0 of ${recipients.length}…`
+        : 'Submitting your SMS campaign to mNotify…';
+
+      let submitted = 0;
+      let rejected = 0;
+      let creditUsed = 0;
+      let latestCreditBalance = smsLastCreditBalance;
+      const campaignIds = [];
+      const failedNames = [];
+      const recipientResults = [];
+
+      try {
+        if (isPersonalised) {
+          for (let index = 0; index < recipients.length; index++) {
+            const item = recipients[index];
+            const recipientName = String(item.member.fullName || '').trim() || 'church member';
+            const personalisedMessage = message.replace(/\{name\}/gi, recipientName);
+
+            try {
+              const { data, error } = await churchSupabase.functions.invoke('send-church-sms', {
+                body: {
+                  recipient: [item.phone],
+                  sender,
+                  message: personalisedMessage,
+                  is_schedule: false,
+                  schedule_date: ''
+                }
+              });
+
+              if (error) throw error;
+              if (!data?.success) {
+                throw new Error(data?.message || 'The SMS provider did not accept this recipient.');
+              }
+
+              submitted += Number(data.total_sent || 0);
+              rejected += Number(data.total_rejected || 0);
+              creditUsed += Number(data.credit_used || 0);
+              if (data.credit_left !== undefined && data.credit_left !== null) {
+                latestCreditBalance = data.credit_left;
+              }
+              if (data.campaign_id) campaignIds.push(data.campaign_id);
+              recipientResults.push({
+                name: recipientName,
+                phone: item.phone,
+                status: Number(data.total_sent || 0) > 0 ? 'Submitted' : 'Rejected',
+                detail: Number(data.total_sent || 0) > 0 ? 'Accepted by mNotify; delivery not yet verified.' : 'Provider did not confirm submission.',
+                campaignId: data.campaign_id || ''
+              });
+            } catch (recipientError) {
+              rejected += 1;
+              failedNames.push(recipientName);
+              recipientResults.push({
+                name: recipientName,
+                phone: item.phone,
+                status: 'Rejected',
+                detail: recipientError?.message || 'Submission failed.',
+                campaignId: ''
+              });
+              console.error(`Personalised SMS failed for ${recipientName}:`, recipientError);
+            }
+
+            status.textContent =
+              `Sending personalised messages: ${index + 1} of ${recipients.length}. Submitted: ${submitted}; failed/rejected: ${rejected}.`;
+          }
+        } else {
+          const { data, error } = await churchSupabase.functions.invoke('send-church-sms', {
+            body: {
+              recipient: recipients.map(item => item.phone),
+              sender,
+              message,
+              is_schedule: false,
+              schedule_date: ''
+            }
+          });
+
+          if (error) throw error;
+          if (!data?.success) {
+            throw new Error(data?.message || 'The SMS provider did not accept the request.');
+          }
+
+          submitted = Number(data.total_sent || 0);
+          rejected = Number(data.total_rejected || 0);
+          creditUsed = Number(data.credit_used || 0);
+          latestCreditBalance = data.credit_left ?? latestCreditBalance;
+          if (data.campaign_id) campaignIds.push(data.campaign_id);
+          const acceptedNumbers = Array.isArray(data.numbers_sent) ? data.numbers_sent : [];
+          if (acceptedNumbers.length) {
+            acceptedNumbers.forEach(phone => {
+              const match = recipients.find(item => item.phone === phone);
+              recipientResults.push({
+                name: match?.member?.fullName || 'Member',
+                phone,
+                status: 'Submitted',
+                detail: 'Accepted by mNotify; delivery not yet verified.',
+                campaignId: data.campaign_id || ''
+              });
+            });
+          } else if (submitted === recipients.length && rejected === 0) {
+            recipients.forEach(item => recipientResults.push({
+              name: item.member.fullName || 'Member',
+              phone: item.phone,
+              status: 'Submitted',
+              detail: 'Accepted by mNotify; delivery not yet verified.',
+              campaignId: data.campaign_id || ''
+            }));
+          } else {
+            recipients.forEach((item, index) => recipientResults.push({
+              name: item.member.fullName || 'Member',
+              phone: item.phone,
+              status: index < submitted ? 'Submitted' : 'Status unavailable',
+              detail: index < submitted
+                ? 'Accepted by mNotify; delivery not yet verified.'
+                : 'mNotify returned an aggregate rejection count but did not identify this specific number.',
+              campaignId: data.campaign_id || ''
+            }));
+          }
+        }
+
+        smsLastCreditBalance = latestCreditBalance;
+
+        let historySaved = false;
+        let historySaveWarning = '';
+        try {
+          await saveSmsCampaignToDatabase({
+            message,
+            sender,
+            recipients,
+            submitted,
+            rejected,
+            creditUsed,
+            creditBalance: latestCreditBalance,
+            campaignIds,
+            recipientResults,
+            personalised: isPersonalised
+          });
+          historySaved = true;
+          await loadSmsLocalHistory();
+        } catch (historyError) {
+          console.error('SMS was submitted, but database history could not be saved:', historyError);
+          historySaveWarning = ' IMPORTANT: SMS submission was accepted, but its history could not be saved to the database. Do not resend; contact the system administrator.';
+        }
+        updateSmsRecipientPreview();
+
+        status.className = submitted > 0 ? 'sms-status success' : 'sms-status error';
+        const campaignSummary = campaignIds.length
+          ? ` Campaign ID(s): ${campaignIds.join(', ')}.`
+          : '';
+        const failureSummary = failedNames.length
+          ? ` Failed recipients: ${failedNames.slice(0, 10).join(', ')}${failedNames.length > 10 ? '…' : ''}.`
+          : '';
+        status.textContent =
+          `${isPersonalised ? 'Personalised SMS run' : 'SMS campaign'} completed. ` +
+          `Submitted: ${submitted}. Failed/rejected: ${rejected}. ` +
+          `Credits used: ${creditUsed}. Credits remaining: ${latestCreditBalance ?? 'not returned'}.` +
+          campaignSummary + failureSummary + historySaveWarning;
+      } catch (error) {
+        console.error('SMS submission failed:', error);
+        status.className = 'sms-status error';
+        status.textContent = error?.message || 'SMS could not be submitted. Check the function logs.';
+      } finally {
+        sendButton.disabled = false;
+        sendButton.textContent = 'Send SMS';
+      }
+    }
+
+    function initialiseSmsCentre() {
+      const classes = getSmsClasses();
+      const classSelect = document.getElementById('smsClass');
+      classSelect.innerHTML = '<option value="">Select a class</option>' + classes.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+      document.getElementById('smsAudience').addEventListener('change', updateSmsAudienceControls);
+      document.getElementById('smsClass').addEventListener('change', updateSmsRecipientPreview);
+      document.getElementById('smsMemberSearch').addEventListener('input', renderSmsMemberPicker);
+      document.getElementById('smsSelectVisibleBtn').addEventListener('click', () => {
+        document.querySelectorAll('#smsMemberPicker input[type="checkbox"]').forEach(input => { input.checked = true; });
+        updateSmsRecipientPreview();
+      });
+      document.getElementById('smsTemplate').addEventListener('change', applySmsTemplate);
+      document.getElementById('smsMessage').addEventListener('input', updateSmsCharacterCount);
+      document.getElementById('smsComposeForm').addEventListener('submit', sendChurchSms);
+      document.getElementById('openSmsHistoryBtn').addEventListener('click', openSmsHistory);
+      document.querySelectorAll('[data-close-sms-history]').forEach(button =>
+        button.addEventListener('click', closeSmsHistory)
+      );
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeSmsHistory();
+      });
+      updateSmsAudienceControls();
+      updateSmsCharacterCount();
+      loadSmsLocalHistory();
+      updateSmsNavVisibility();
+    }
+
+    initialiseSmsCentre();
 
     function renderAll() {
       renderRegistrationState();
